@@ -1,6 +1,6 @@
 import {Router, Request, Response} from 'express';
 import _ from 'lodash';
-import {Account, AccountData} from '../models';
+import {Account, IAccount} from '../models';
 
 const router = Router();
 

@@ -1,2 +1,4 @@
 export * from './Account';
-export * from './Staker';
+export * from './Collection';
+export * from './Nft';
+export * from './RoyaltyArt';

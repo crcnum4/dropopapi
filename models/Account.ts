@@ -1,21 +1,38 @@
-import mongoose, {Schema} from "mongoose";
+import { PublicKey } from "@solana/web3.js";
+import mongoose, {Schema, Model, model} from "mongoose";
 
-export type AccountData = {
-  _id: Schema.Types.ObjectId;
+export interface IAccount {
   wallet: string;
   walletAlias: string | null;
-  ownerName: string | null;
   ownerFname: string | null;
   ownerLname: string | null;
   password: string | null;
 }
 
-const accountSchema = new Schema({
+interface IAccountMethods {
+  ownerFullName(): string|null;
+  walletKey(): PublicKey;
+}
+
+type AccountModel = Model<IAccount, {}, IAccountMethods>;
+
+const accountSchema = new Schema<IAccount, AccountModel, IAccountMethods>({
   wallet: {type: String, require: true},
   walletAlias: String,
-  ownerName: String,
   ownerFname: String,
+  ownerLname: String,
   password: String,
 })
 
-export const Account = mongoose.model("accounts", accountSchema);
+accountSchema
+  .method("ownerFullName", function fullName() {
+    if (!this.ownerFname || !this.ownerLName) {
+      return null;
+    }
+    return `${this.ownerFname} ${this.ownerLName}`;
+  })
+  .method("walletKey", function walletKey() {
+    return new PublicKey(this.wallet);
+  });
+
+export const Account = model<IAccount, AccountModel>('accounts', accountSchema);

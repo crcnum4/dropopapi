@@ -8,6 +8,7 @@ type OffChainMetadata = {
     image:  string,
     name:  string,
     properties: OffChainMetadataProperties,
+    // TODO Attributes
     resale_fee: string,
     symbol: string
 
