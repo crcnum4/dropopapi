@@ -1,9 +1,8 @@
 import express, {Express, Request, Response} from 'express';
 import dotenv from 'dotenv';
 import cors from "cors";
-import balancesRouter from './routes/balances';
-import stakerRouter from './routes/stakers';
 import {dbConnect} from './dbConnect';
+import accountRouter from './routes/accounts';
 
 dotenv.config();
 
@@ -18,8 +17,8 @@ app.use(express.json());
 app.get('/', (_req: Request, res: Response) => {
   return res.send('Express * Typescript server');
 });
-app.use('/api/balances', balancesRouter);
-app.use("/api/stakers", stakerRouter);
+
+app.use('/api/accounts', accountRouter)
 
 app.listen(port, ()=> {
   console.log(` [server]: Server is running at "http://localhost:${port}"`);

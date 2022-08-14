@@ -3,14 +3,14 @@ import mongoose, {Schema, Model, model} from "mongoose";
 
 export interface IAccount {
   wallet: string;
-  walletAlias: string | null;
-  ownerFname: string | null;
-  ownerLname: string | null;
-  password: string | null;
+  walletAlias?: string;
+  ownerFname?: string;
+  ownerLname?: string;
+  password?: string;
 }
 
 interface IAccountMethods {
-  ownerFullName(): string|null;
+  ownerFullName(): string | null;
   walletKey(): PublicKey;
 }
 
