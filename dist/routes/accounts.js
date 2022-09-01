@@ -8,16 +8,11 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const models_1 = require("../models");
 const web3_js_1 = require("@solana/web3.js");
 const models_2 = require("../models");
-const bs58_1 = __importDefault(require("bs58"));
-const tweetnacl_1 = __importDefault(require("tweetnacl"));
 const sigAuth_1 = require("../middleware/sigAuth");
 const router = (0, express_1.Router)();
 router.get('/test', (_req, res) => __awaiter(void 0, void 0, void 0, function* () {
@@ -63,25 +58,12 @@ router.get("/myDetails", sigAuth_1.sigAuth, (req, res) => __awaiter(void 0, void
         return res.json({ error: err });
     }
 }));
-router.post('/update', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const endpoint = '/accounts/update';
-    const method = req.method;
-    console.log(req.baseUrl);
-    const nonce = models_2.Nonce.find({ pubkey: req.headers["drop-pubkey"], nonce: req.headers["drop-nonce"] });
-    if (!nonce) {
-        return res.status(401).json({ message: "Nonce mismatch" });
-    }
-    if (!req.headers['drop-pubkey'] ||
-        !req.headers["drop-nonce"] ||
-        !req.headers['drop-signature'] ||
-        !req.headers['drop-timestamp']) {
-        return res.status(401).json({ message: 'missing headers' });
-    }
-    const sig = req.headers['drop-signature'];
-    const message = `Authenticate to get wallet detalis\n${method}${endpoint}${req.headers['drop-timestamp']}${req.headers['drop-nonce']}`;
-    const verified = tweetnacl_1.default.sign.detached.verify(new TextEncoder().encode(message), bs58_1.default.decode(sig), new web3_js_1.PublicKey(req.headers['drop-pubkey']).toBytes());
-    if (!verified) {
+router.post('/update', sigAuth_1.sigAuth, (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!req.authenticated) {
         return res.status(401).json({ message: "Failed to validate signature." });
+    }
+    if (!req.headers['drop-pubkey']) {
+        return res.status(400).json({ message: "missing pubkey" });
     }
     const updateObject = {
         wallet: req.headers['drop-pubkey'],

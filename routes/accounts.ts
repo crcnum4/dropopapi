@@ -1,5 +1,4 @@
 import {Router, Response, Request} from 'express';
-import _ from 'lodash';
 import {Account, IAccount} from '../models';
 import { IncomingHttpHeaders } from "http";
 import { PublicKey } from '@solana/web3.js';
@@ -45,10 +44,7 @@ router.post('/', async (req: Request<{}, {}, IAccount>, res: Response) => {
 
 router.get("/myDetails", sigAuth, async (req: CustomRequest<{}, AuthHeaders>, res: Response) => {
 
-  console.log('details')
-  console.log(req.authenticated);
-
-  if (!req.authenticated) {
+  if (!req.auth || !req.auth.authenticated) {
     return res.status(401).json({message: "Failed to validate signature."})
   }
 
@@ -72,36 +68,13 @@ interface UpdateBody {
   password?: string;
 }
 
-router.post('/update', async (req: CustomRequest<UpdateBody, AuthHeaders>, res: Response) => {
-  const endpoint = '/accounts/update';
-  const method = req.method;
-  console.log(req.baseUrl)
-  
-  const nonce = Nonce.find({pubkey: req.headers["drop-pubkey"], nonce: req.headers["drop-nonce"]})
-
-  if (!nonce) {
-    return res.status(401).json({message: "Nonce mismatch"});
-  }
-  if (
-    !req.headers['drop-pubkey'] || 
-    !req.headers["drop-nonce"] || 
-    !req.headers['drop-signature'] || 
-    !req.headers['drop-timestamp']
-  ) {
-    return res.status(401).json({message: 'missing headers'})
-  }
-
-  const sig = req.headers['drop-signature'];
-  const message = `Authenticate to get wallet detalis\n${method}${endpoint}${req.headers['drop-timestamp']}${req.headers['drop-nonce']}`
-
-  const verified = nacl.sign.detached.verify(
-    new TextEncoder().encode(message),
-    b58.decode(sig),
-    new PublicKey(req.headers['drop-pubkey']).toBytes(),
-  )
-
-  if (!verified) {
+router.post('/update', sigAuth, async (req: CustomRequest<UpdateBody, AuthHeaders>, res: Response) => {
+  if (!req.auth || !req.auth.authenticated) {
     return res.status(401).json({message: "Failed to validate signature."})
+  }
+
+  if (!req.headers['drop-pubkey']) {
+    return res.status(400).json({message: "missing pubkey"})
   }
 
   const updateObject: IAccount = {

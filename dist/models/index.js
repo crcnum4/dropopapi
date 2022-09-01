@@ -19,3 +19,6 @@ __exportStar(require("./Collection"), exports);
 __exportStar(require("./Nft"), exports);
 __exportStar(require("./RoyaltyArt"), exports);
 __exportStar(require("./Nonce"), exports);
+__exportStar(require("./Collection"), exports);
+__exportStar(require("./Store"), exports);
+__exportStar(require("./Collection"), exports);

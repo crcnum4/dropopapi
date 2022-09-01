@@ -3,9 +3,9 @@ import base58 from 'bs58';
 import { NextFunction, Response } from 'express';
 import nacl from 'tweetnacl';
 import { AuthHeaders, CustomRequest } from '../config/CustomRequest';
-import { Nonce } from '../models';
+import { Account, Nonce } from '../models';
 
-export const sigAuth = (req: CustomRequest<any, AuthHeaders>, res: Response, next: NextFunction) => {
+export const sigAuth = async (req: CustomRequest<any, AuthHeaders>, res: Response, next: NextFunction) => {
   const endpoint = req.originalUrl;
   const method = req.method;
 
@@ -33,12 +33,21 @@ export const sigAuth = (req: CustomRequest<any, AuthHeaders>, res: Response, nex
   const message = `${userText}\n${method}${endpoint}${timestamp}${nonceStr}`
 
   console.log(message);
+  const account = await Account.findOne({wallet: pubkeyStr});
+  if (!account) {
+    return res.status(404).json({message: "Account not found"})
+  }
+  
+  req.auth = {
+    authenticated: nacl.sign.detached.verify(
+      new TextEncoder().encode(message),
+      base58.decode(sig),
+      new PublicKey(pubkeyStr).toBytes(),
+    ),
+    pubkey: new PublicKey(pubkeyStr),
+    id: account.id,
+  }
 
-  req.authenticated = nacl.sign.detached.verify(
-    new TextEncoder().encode(message),
-    base58.decode(sig),
-    new PublicKey(pubkeyStr).toBytes(),
-  )
   
   next();
 }

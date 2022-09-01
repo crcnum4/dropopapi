@@ -30,6 +30,7 @@ const sigAuth = (req, res, next) => {
     const message = `${userText}\n${method}${endpoint}${timestamp}${nonceStr}`;
     console.log(message);
     req.authenticated = tweetnacl_1.default.sign.detached.verify(new TextEncoder().encode(message), bs58_1.default.decode(sig), new web3_js_1.PublicKey(pubkeyStr).toBytes());
+    req.authPubkey = new web3_js_1.PublicKey(pubkeyStr);
     next();
 };
 exports.sigAuth = sigAuth;
